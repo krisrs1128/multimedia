@@ -316,11 +316,9 @@ glmnet_model_params <- function(...) {
 #' @param progress A logical indicating whether to show a progress bar during
 #'   estimation.
 #' @param ... Keyword parameters passed to package 'glmnet'. By default,
-#'   `intercept = TRUE`, so that the model can absorb a nonzero outcome
-#'   baseline instead of pushing it into the estimated coefficients. Note
-#'   that a single treatment coefficient is not itself a contrast (compare
-#'   levels, or use `direct_effect()`), and that a large lasso penalty can
-#'   shrink a contrast to zero.
+#'   `intercept = TRUE`, which ensures that during null contrast calculations,
+#'    we don't absorb the intercepts into the estimated variance. Note that this
+#'    can affect the effective penalty strength on the treatment coefficients.
 #' @return model An object of class `model` with estimator, predictor, and
 #'  sampler functions associated wtih a lienar model.
 #' @seealso model lm_model rf_model
