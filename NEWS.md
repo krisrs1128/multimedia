@@ -1,4 +1,8 @@
 
+# multimedia 0.2.3
+
+* `glmnet_model()` now defaults to `intercept = TRUE`. This changes glmnet results: fits absorb a nonzero outcome baseline instead of pushing it into the estimated coefficients. Pass `intercept = FALSE` to restore the previous behavior.
+
 # multimedia 0.2.2
 
 * Modify `mediation_data()` to support subclasses of `SummarizedExperiment`, motivated by Issue #7.

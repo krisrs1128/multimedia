@@ -36,3 +36,21 @@ test_that("Can compile and estimate a BRMS model.", {
     expect_named(samples, "PHQ")
     expect_equal(dim(samples), c(100, 1))
 })
+
+test_that("glmnet null models absorb a nonzero outcome baseline", {
+  set.seed(1)
+  n <- 2000; trt <- rep(0:1, each = n / 2); m1 <- trt + rnorm(n); m2 <- trt + rnorm(n)
+  d <- data.frame(trt = factor(trt), m1, m2, y1 = 5 + m1 + rnorm(n), y2 = 5 + 0.5 * trt + m2 + rnorm(n))
+  exper <- mediation_data(d, c("y1", "y2"), "trt", c("m1", "m2"))
+  fit <- multimedia(exper, glmnet_model(progress = FALSE)) |>
+    estimate(exper)
+  null <- nullify(fit, "T->Y") |>
+    estimate(exper)
+  f <- null@outcome@estimates$y1
+  expect_lt(abs(sqrt(deviance(f) / f$nobs) - 1), 0.1)
+})
+
+test_that("users can still turn the glmnet intercept off", {
+  fit <- estimator(glmnet_model(progress = FALSE, intercept = FALSE))(mpg ~ hp + wt, data = mtcars)
+  expect_equal(unname(as.matrix(coef(fit$mpg))["(Intercept)", 1]), 0)
+})
