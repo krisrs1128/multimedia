@@ -54,3 +54,16 @@ test_that("users can still turn the glmnet intercept off", {
   fit <- estimator(glmnet_model(progress = FALSE, intercept = FALSE))(mpg ~ hp + wt, data = mtcars)
   expect_equal(unname(as.matrix(coef(fit$mpg))["(Intercept)", 1]), 0)
 })
+test_that("glmnet and rf samplers add noise with the residual SD, not its variance", {
+  set.seed(1)
+  d <- data.frame(x = rnorm(2000), z = rnorm(2000))
+  d$y <- d$x + rnorm(2000, sd = 3)
+
+  fit <- estimator(glmnet_model(progress = FALSE))(y ~ x + z, data = d)
+  noise <- glmnet_sampler(fit, d)$y - predict(fit$y, newdata = d)[, 1]
+  expect_equal(sd(noise), sqrt(deviance(fit$y) / fit$y$nobs), tolerance = 0.1)
+
+  fit <- estimator(rf_model(progress = FALSE))(y ~ x + z, data = d)
+  noise <- rf_sampler(fit, d)$y - predict(fit$y, data = d)$predictions
+  expect_equal(sd(noise), sqrt(fit$y$prediction.error), tolerance = 0.1)
+})

@@ -89,3 +89,16 @@ test_that("Sensitivity analysis correctly uses pretreatment variables", {
     sens <- sensitivity(model, exper, subset_indices, rho_seq, n_bootstrap = 5)
     expect_equal(dim(sens), c(12, 6))
 })
+test_that("Residual SDs for sensitivity analysis are on the SD scale", {
+  set.seed(1)
+  d <- data.frame(treatment = factor(rep(0:1, each = 1000)), m = rnorm(2000))
+  d$y <- d$m + rnorm(2000, sd = 3)
+  exper <- mediation_data(d, "y", "treatment", "m")
+
+  for (outcome in list(glmnet_model(progress = FALSE), rf_model(progress = FALSE, max.depth = 2))) {
+    model <- multimedia(exper, outcome) |>
+      estimate(exper)
+    sigma <- multimedia:::standard_deviations(model@outcome)
+    expect_equal(unname(sigma), 3, tolerance = 0.1)
+  }
+})
