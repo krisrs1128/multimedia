@@ -302,9 +302,9 @@ sensitivity_sample <- function(model, exper, epsilon) {
 #' @noRd
 standard_deviations <- function(model) {
     switch(model@model_type,
-        "glmnet_model()" = map_dbl(model@estimates, ~ deviance(.) / .$nobs),
+        "glmnet_model()" = map_dbl(model@estimates, ~ sqrt(deviance(.) / .$nobs)),
         "lm_model()" = map_dbl(model@estimates, ~ summary(.)$sigma),
-        "rf_model()" = map_dbl(model@estimates, ~ .$prediction.error),
+        "rf_model()" = map_dbl(model@estimates, ~ sqrt(.$prediction.error)),
         cli_abort(glue("Unsupported model type: {model@model_type}"))
     )
 }

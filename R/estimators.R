@@ -302,7 +302,7 @@ lm_sampler <- function(fits, newdata = NULL, indices = NULL, ...) {
 #' @importFrom utils modifyList
 #' @noRd
 glmnet_model_params <- function(...) {
-    defaults <- list(intercept = FALSE, lambda = 0.01)
+    defaults <- list(intercept = TRUE, lambda = 0.01)
     modifyList(defaults, list(...))
 }
 
@@ -315,7 +315,10 @@ glmnet_model_params <- function(...) {
 #'
 #' @param progress A logical indicating whether to show a progress bar during
 #'   estimation.
-#' @param ... Keyword parameters passed to package 'glmnet'.
+#' @param ... Keyword parameters passed to package 'glmnet'. By default,
+#'   `intercept = TRUE`, which ensures that during null contrast calculations,
+#'    we don't absorb the intercepts into the estimated variance. Note that this
+#'    can affect the effective penalty strength on the treatment coefficients.
 #' @return model An object of class `model` with estimator, predictor, and
 #'  sampler functions associated wtih a lienar model.
 #' @seealso model lm_model rf_model
@@ -385,7 +388,7 @@ glmnet_sampler <- function(
     nm <- names(fits)
     y_hats <- list()
     for (i in indices) {
-        sigma <- deviance(fits[[i]]) / fits[[i]]$nobs
+        sigma <- sqrt(deviance(fits[[i]]) / fits[[i]]$nobs)
         y_ <- predict(fits[[i]], newdata = newdata, ...)[, lambda_ix]
         y_hats[[nm[i]]] <- y_ + rnorm(length(y_), 0, sigma)
     }
@@ -689,7 +692,7 @@ rf_sampler <- function(fits, newdata = NULL, indices = NULL, ...) {
     nm <- names(fits)
     y_hats <- list()
     for (i in indices) {
-        sigma <- fits[[i]]$prediction.error
+        sigma <- sqrt(fits[[i]]$prediction.error)
         y_ <- predict(fits[[i]], data = newdata, ...)$predictions
         y_hats[[nm[i]]] <- y_ + rnorm(length(y_), 0, sigma)
     }
